@@ -1,0 +1,17 @@
+*
+!app.py
+!lab.py
+!coach.py
+!rag.py
+!agent.py
+!course_model.py
+!evaluate.py
+!eval_cases.json
+!experiments.json
+!Dockerfile
+!.dockerignore
+!requirements*.txt
+!data/
+!data/image_notes.txt
+!static/
+!static/*

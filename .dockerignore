@@ -1,0 +1,9 @@
+*
+!*.py
+!requirements*.txt
+!eval_cases.json
+!experiments.json
+!static/
+!static/*
+!data/
+!data/*.txt

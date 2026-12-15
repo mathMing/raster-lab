@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6f8fb">
+<title>光栅 · 图像处理实验复习助手</title>
+<link rel="stylesheet" href="/static/icons.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/compare.css">
+<link rel="icon" href="data:,">
+<script defer src="/static/app.js"></script>
+<script defer src="/static/compare.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<a class="brand" href="#lab" aria-label="光栅实验室首页"><span class="logo"><i class="ti ti-aperture"></i></span>光栅实验室</a>
+<nav aria-label="功能导航">
+<a href="#lab"><i class="ti ti-flask"></i>图像实验</a>
+<a href="#ask"><i class="ti ti-message-circle"></i>知识问答</a>
+<a href="#plan"><i class="ti ti-calendar-event"></i>复习计划</a>
+<a href="#history"><i class="ti ti-history"></i>学习记录</a>
+</nav>
+<button id="help" class="bare"><i class="ti ti-help-circle"></i>使用帮助</button>
+</div></header>
+<main class="wrap">
+<div role="alert" id="init" hidden>加载失败，请检查服务后刷新页面。 <button id="retry">重新加载</button></div>
+<section id="lab">
+ <div class="heading"><div><h1>图像实验台</h1><p>调整参数，拖动分隔线，对比处理前后的细节。</p></div>
+ <button class="primary" id="upload"><i class="ti ti-upload"></i>上传图片</button>
+ <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+ <div class="workspace">
+  <article class="card viewer">
+   <div class="view-head"><h2>效果预览</h2><div class="group" id="views" aria-label="预览模式">
+    <button data-view="both" aria-pressed="true">对比</button><button data-view="before" aria-pressed="false">原图</button><button data-view="after" aria-pressed="false">结果</button>
+   </div><button class="icon" id="enlarge" aria-label="放大预览" title="放大预览"><i class="ti ti-maximize"></i></button></div>
+   <div id="stageHost"><div id="stage" data-view="both">
+    <img id="original" src="/static/kyoto.jpg" alt="实验原图" draggable="false">
+    <img id="output" alt="处理结果" draggable="false" hidden>
+    <span class="stamp left">原图</span><span class="stamp right" id="tag">Canny</span>
+    <div id="divider"><span><i class="ti ti-chevron-left"></i><i class="ti ti-chevron-right"></i></span></div>
+    <input aria-label="原图显示比例" id="split" type="range" min="0" max="100" value="60">
+    <span id="progress" role="status" hidden>正在计算…</span>
+   </div></div>
+   <div class="stats"><span id="filename">京都街巷</span><span id="metrics"></span></div>
+   <div class="samples"><h3>示例图片</h3><div id="examples">
+    <button data-img="kyoto" aria-pressed="true"><img src="/static/kyoto.jpg" alt="京都街巷"></button>
+    <button data-img="bridge" aria-pressed="false"><img src="/static/bridge.jpg" alt="金门大桥"></button>
+    <button data-img="lake" aria-pressed="false"><img src="/static/lake.jpg" alt="湖边小屋"></button>
+    <button data-img="cat" aria-pressed="false"><img src="/static/cat.jpg" alt="猫咪肖像"></button>
+   </div></div>
+  </article>
+  <aside class="card settings">
+   <div class="spread"><h2><i class="ti ti-adjustments-horizontal"></i>实验参数</h2><button id="reset" class="bare"><i class="ti ti-rotate"></i>重置</button></div>
+   <label class="caption" for="method">处理算法</label>
+   <div class="select"><select id="method" aria-label="处理算法"></select><i class="ti ti-chevron-down"></i></div>
+   <div id="controls"></div>
+   <div class="tip"><h3><i class="ti ti-bulb"></i>观察提示</h3><p id="hint"></p>
+    <div class="spread"><button class="link" id="why">查看原理 <i class="ti ti-arrow-right"></i></button><button class="link" id="quickCompare">三组对照 <i class="ti ti-arrow-right"></i></button></div>
+   </div>
+   <div id="labError" role="alert" hidden></div>
+   <div class="actions"><button id="save" class="secondary" disabled><i class="ti ti-bookmark"></i>保存记录</button>
+   <button id="download" class="primary" disabled><i class="ti ti-download"></i>下载结果</button></div>
+  </aside>
+ </div>
+ <article class="card compare" id="bench">
+  <div class="spread"><h2><i class="ti ti-flask"></i>对照实验</h2><small id="benchMode">单变量 · 同一张图</small></div>
+  <form id="design"><input type="text" aria-label="实验问题" id="goal" maxlength="180" placeholder="想验证什么？例如，椒盐噪声用多大窗口合适？">
+  <button type="submit" class="primary" id="compareNow" disabled>运行三组对照</button></form>
+  <div class="chips" id="presets"><button type="button">低阈值会影响边缘数量吗？</button><button type="button">椒盐噪声用多大窗口？</button><button type="button">预平滑能缓解混叠吗？</button></div>
+  <p class="notice">留空沿用当前算法。每组使用同一张原图和一套固定基准，只改变一个参数。选中结果可回到上方继续调节。</p>
+  <div id="benchResult" aria-live="polite"></div>
+ </article>
+</section>
+<section id="ask" hidden>
+ <div class="heading"><div><h1>知识问答</h1><p>从图像处理实验笔记中找答案，逐条核对依据。</p></div></div>
+ <div class="workspace"><div>
+  <form class="card form" id="askForm"><label for="question"><i class="ti ti-message-circle"></i>想弄懂哪个问题？</label>
+   <textarea id="question" maxlength="280" rows="3" required placeholder="例如，Canny 检测出的轮廓为什么会断开？"></textarea>
+   <div class="spread"><small>Enter 提问 · Shift + Enter 换行</small><button class="primary"><i class="ti ti-send"></i>提问</button></div></form>
+  <article class="card response" id="answer"></article>
+ </div><aside class="card library"><h2><i class="ti ti-books"></i>实验笔记</h2>
+  <input type="search" placeholder="搜索知识点或原文" id="search" aria-label="搜索笔记"><div id="notes"></div>
+ </aside></div>
+</section>
+<section id="plan" hidden>
+ <div class="heading"><div><h1>复习计划</h1><p>设定主题和可用时间，按轮完成练习。</p></div></div>
+ <div class="workspace reverse">
+  <form class="card form" id="planForm"><h2><i class="ti ti-calendar-event"></i>安排复习</h2>
+   <label class="caption" for="topic">复习主题</label>
+   <input id="topic" type="text" list="subjects" value="Canny" required maxlength="220"><datalist id="subjects"></datalist>
+   <div class="pair"><label>总时长（分钟）<input type="number" id="minutes" min="1" max="480" value="23" required></label>
+    <label>复习轮数<input type="number" id="rounds" min="1" max="480" value="4" required></label></div>
+   <div class="presets"><button type="button" data-min="15">15 分钟</button><button type="button" data-min="30">30 分钟</button><button type="button" data-min="45">45 分钟</button></div>
+   <details id="free"><summary>用一句话安排</summary><textarea id="request" rows="3" maxlength="280" placeholder="复习降采样，半小时分三轮"></textarea></details>
+   <button class="primary full" type="submit">生成计划 <i class="ti ti-arrow-right"></i></button>
+  </form>
+  <article class="card response" id="schedule"></article>
+ </div>
+</section>
+<section id="history" hidden>
+ <div class="heading"><div><h1>学习记录</h1><p>本机浏览器保留最近 50 条记录。上传的图片只记录参数。</p></div>
+ <button class="secondary" id="clear">清空记录</button></div>
+ <div class="card" id="records"></div>
+</section>
+</main>
+<footer class="wrap"><span id="runtime">图片由当前服务处理 · 学习记录保存在本浏览器</span><a href="https://github.com/mathMing/raster-lab/issues/new?template=usability.yml" rel="noreferrer" target="_blank">试用反馈 ↗</a><a href="https://github.com/mathMing/raster-lab" rel="noreferrer" target="_blank">GitHub ↗</a></footer>
+<dialog id="modal"><div class="spread"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭" class="icon"><i class="ti ti-x"></i></button></div><div id="dialogBody"></div></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

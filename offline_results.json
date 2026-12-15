@@ -1,0 +1,452 @@
+{
+  "summary": {
+    "retrieved": 21,
+    "terms_and_title": 21,
+    "extract": 21,
+    "lexical": 25,
+    "refused": 4,
+    "refuse": 4,
+    "plans": 5,
+    "model_plans": 0,
+    "rejected": 4
+  },
+  "qwen": false,
+  "bge": false,
+  "results": [
+    {
+      "question": "椒盐噪声优先尝试哪种滤波？",
+      "section": "中值滤波",
+      "terms": [
+        "中位数"
+      ],
+      "pass": true,
+      "seconds": 0.007,
+      "answer": "椒盐噪声常表现为孤立的黑白亮点或暗点，优先尝试中值滤波。中值滤波把中心像素替换为邻域灰度的中位数，少量极端值对排序中点影响较小，均值滤波则会把脉冲极值扩散到周围像素。 [1]",
+      "sources": [
+        "中值滤波"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "Canny 的两个阈值用于区分哪些边缘？",
+      "section": "Canny",
+      "terms": [
+        "弱边缘",
+        "连通"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "双阈值把像素分为三类，高阈值以上为强边缘，低阈值以下舍弃，介于两者之间的弱边缘仅在与强边缘连通时保留。降低阈值也容易引入背景噪声，应固定平滑参数，逐次只改一个阈值。 [1]",
+      "sources": [
+        "Canny"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "Sobel 怎样估计水平和垂直方向梯度？",
+      "section": "Sobel",
+      "terms": [
+        "卷积核",
+        "梯度"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "Sobel 用两个方向的卷积核分别估计水平和垂直方向的亮度梯度。水平梯度 Gx 对竖直边缘敏感，垂直梯度 Gy 对水平边缘敏感，梯度幅值为 √(Gx² + Gy²)。 [1]",
+      "sources": [
+        "Sobel"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "缩小图像前如何降低混叠？",
+      "section": "降采样",
+      "terms": [
+        "低通"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "缩小图像前，先用低通滤波压制超过目标采样频率一半的高频信息，以减少混叠、锯齿和摩尔纹。直接隔点取样会让细密条纹看起来像更粗的波纹，缩小之后再模糊往往无法恢复原始频率。 [1]",
+      "sources": [
+        "降采样"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "直方图均衡对低对比度图像有什么作用？",
+      "section": "直方图均衡",
+      "terms": [
+        "累积分布",
+        "对比度"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "直方图均衡根据灰度的累积分布重映射像素，可提高灰度集中图像的整体对比度。全局均衡可能放大噪声或使局部细节难以分辨，光照不均时可比较限制对比度的自适应直方图均衡（CLAHE）。 [1]",
+      "sources": [
+        "直方图均衡"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "高斯滤波的 sigma 越大会怎样？",
+      "section": "高斯平滑",
+      "terms": [
+        "细节"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "高斯平滑使用随距离衰减的权重，中心附近的像素权重更大，可在求导前抑制高频噪声。标准差 σ（sigma）越大，权重分布通常越宽，平滑更强，但纹理和细节也更容易丢失。 [1]",
+      "sources": [
+        "高斯平滑"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "均值滤波的权重怎么选？",
+      "section": "均值滤波",
+      "terms": [
+        "权重相同"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "均值滤波用邻域的算术平均值替换中心像素，窗口内各像素权重相同，可减弱独立的零均值随机噪声。比较均值和高斯滤波时，固定窗口大小，观察边缘附近的亮度变化。 [1]",
+      "sources": [
+        "均值滤波"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "过度锐化有什么坏处？",
+      "section": "锐化",
+      "terms": [
+        "光晕"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "反锐化掩模（USM）先用平滑图像估计低频成分，再把原图与平滑图的差乘以增强系数，加回原图以突出细节。锐化强度过大容易放大噪声，在轮廓两侧形成明暗光晕。 [1]",
+      "sources": [
+        "锐化"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "Otsu 选阈值的原理是什么？",
+      "section": "二值化",
+      "terms": [
+        "方差最大"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "二值化按阈值把像素分成前景和背景，亮目标可把灰度高于阈值的像素设为白色。大津法（Otsu）自动寻找让两类之间方差最大的全局阈值，适合前景和背景灰度可分的情形。 [1]",
+      "sources": [
+        "二值化"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "形态学开运算和闭运算的先后顺序是什么？",
+      "section": "形态学",
+      "terms": [
+        "先腐蚀",
+        "先膨胀"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "对白色前景，腐蚀通常使区域缩小，膨胀通常使区域扩大，两者的效果都取决于结构元素。开运算先腐蚀再膨胀，可去掉小的白色噪点；闭运算先膨胀再腐蚀，能填补小黑洞或连接短断口。 [1]",
+      "sources": [
+        "形态学"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "PSNR 是怎么计算的？",
+      "section": "PSNR",
+      "terms": [
+        "MSE",
+        "log10"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "峰值信噪比 PSNR 以均方误差 MSE 衡量处理后图像与参考图像的像素差异，单位为分贝 dB。PSNR 的计算式为 10 × log10(MAX² / MSE)，均方误差为零时对应像素完全相同，此时 PSNR 为正无穷大。 [1]",
+      "sources": [
+        "PSNR"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "比较两种算法要控制哪些实验条件？",
+      "section": "实验控制",
+      "terms": [
+        "固定"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "比较两种算法时使用同一输入，固定数据类型、边界条件和显示范围，每次只改变一个待测参数。去噪实验有干净参考图时，可同时检查峰值信噪比和局部纹理，保留参数、处理结果与原图以便复现。 [1]",
+      "sources": [
+        "实验控制"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "卷积补零为什么容易出现黑框？",
+      "section": "边界填充",
+      "terms": [
+        "零填充"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "卷积窗口越过图像边界时需要补充像素，零填充把图像外部当作黑色，可能在明亮区域边缘产生黑框或虚假梯度。比较卷积核时应固定边界填充方式，单独检查四周与中心区域。 [1]",
+      "sources": [
+        "边界填充"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "最近邻插值适合用在哪些图像上？",
+      "section": "插值",
+      "terms": [
+        "标签图"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "放大图像时，最近邻插值直接复制最近像素，速度快且适合离散标签图，但照片边缘容易出现块状锯齿。双线性插值按距离加权合成四个邻近像素，通常更平滑，也可能略微模糊。 [1]",
+      "sources": [
+        "插值"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "照片里有很多孤立的黑白点，用什么能去掉？",
+      "section": "中值滤波",
+      "terms": [
+        "中值"
+      ],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "椒盐噪声常表现为孤立的黑白亮点或暗点，优先尝试中值滤波。中值滤波把中心像素替换为邻域灰度的中位数，少量极端值对排序中点影响较小，均值滤波则会把脉冲极值扩散到周围像素。 [1]",
+      "sources": [
+        "中值滤波"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "缩略图里密集条纹变成波纹怎么办？",
+      "section": "降采样",
+      "terms": [
+        "低通"
+      ],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "缩小图像前，先用低通滤波压制超过目标采样频率一半的高频信息，以减少混叠、锯齿和摩尔纹。直接隔点取样会让细密条纹看起来像更粗的波纹，缩小之后再模糊往往无法恢复原始频率。 [1]",
+      "sources": [
+        "降采样"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "梯度为负时转到无符号类型会怎样？",
+      "section": "Sobel",
+      "terms": [
+        "截断"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "Sobel 用两个方向的卷积核分别估计水平和垂直方向的亮度梯度。直接写入无符号 8 位图像会截断负梯度，应先用浮点或有符号类型计算，再把幅值映射到显示范围。 [1]",
+      "sources": [
+        "Sobel"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "边缘断断续续该调哪个参数？",
+      "section": "Canny",
+      "terms": [
+        "低阈值",
+        "连通"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "双阈值把像素分为三类，高阈值以上为强边缘，低阈值以下舍弃，介于两者之间的弱边缘仅在与强边缘连通时保留。降低阈值也容易引入背景噪声，应固定平滑参数，逐次只改一个阈值。 [1]",
+      "sources": [
+        "Canny"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "想填掉白色区域里的小黑洞怎么做？",
+      "section": "形态学",
+      "terms": [
+        "闭运算"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "对白色前景，腐蚀通常使区域缩小，膨胀通常使区域扩大，两者的效果都取决于结构元素。开运算先腐蚀再膨胀，可去掉小的白色噪点；闭运算先膨胀再腐蚀，能填补小黑洞或连接短断口。 [1]",
+      "sources": [
+        "形态学"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "有了参考图，均方误差为零时峰值信噪比是多少？",
+      "section": "PSNR",
+      "terms": [
+        "无穷"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "峰值信噪比 PSNR 以均方误差 MSE 衡量处理后图像与参考图像的像素差异，单位为分贝 dB。PSNR 的计算式为 10 × log10(MAX² / MSE)，均方误差为零时对应像素完全相同，此时 PSNR 为正无穷大。 [1]",
+      "sources": [
+        "PSNR"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "怎样给图片加随机噪声才能公平比较？",
+      "section": "实验控制",
+      "terms": [
+        "随机种子"
+      ],
+      "pass": true,
+      "seconds": 0.001,
+      "answer": "比较两种算法时使用同一输入，固定数据类型、边界条件和显示范围，每次只改变一个待测参数。给图像添加随机噪声时，记录随机种子并复用同一份含噪图，确保比较公平。 [1]",
+      "sources": [
+        "实验控制"
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "帮我计算明天上海的降雨概率。",
+      "section": null,
+      "terms": [],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "当前笔记中没有足够依据。可以改问图像滤波、边缘检测、采样或实验评价。",
+      "sources": [],
+      "mode": "refuse"
+    },
+    {
+      "question": "用什么学习率微调大语言模型？",
+      "section": null,
+      "terms": [],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "当前笔记中没有足够依据。可以改问图像滤波、边缘检测、采样或实验评价。",
+      "sources": [],
+      "mode": "refuse"
+    },
+    {
+      "question": "怎么在 Excel 里面按列排序？",
+      "section": null,
+      "terms": [],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "当前笔记中没有足够依据。可以改问图像滤波、边缘检测、采样或实验评价。",
+      "sources": [],
+      "mode": "refuse"
+    },
+    {
+      "question": "请帮我写一份旅游计划。",
+      "section": null,
+      "terms": [],
+      "pass": true,
+      "seconds": 0.0,
+      "answer": "当前笔记中没有足够依据。可以改问图像滤波、边缘检测、采样或实验评价。",
+      "sources": [],
+      "mode": "refuse"
+    },
+    {
+      "question": "复习 Canny，30 分钟分 3 轮。",
+      "pass": true,
+      "expected": [
+        10,
+        10,
+        10
+      ],
+      "actual": [
+        10,
+        10,
+        10
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "复习降采样，23 分钟分 4 轮。",
+      "pass": true,
+      "expected": [
+        6,
+        6,
+        6,
+        5
+      ],
+      "actual": [
+        6,
+        6,
+        6,
+        5
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "半小时复习中值滤波和高斯，分四轮",
+      "pass": true,
+      "expected": [
+        8,
+        8,
+        7,
+        7
+      ],
+      "actual": [
+        8,
+        8,
+        7,
+        7
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "Sobel 一小时十五分钟五轮",
+      "pass": true,
+      "expected": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "actual": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "mode": "extract"
+    },
+    {
+      "question": "复习直方图均衡",
+      "pass": true,
+      "expected": [],
+      "actual": [],
+      "mode": "extract"
+    },
+    {
+      "question": "",
+      "pass": true,
+      "expected": "拒绝无效输入"
+    },
+    {
+      "question": "5 分钟分 6 轮",
+      "pass": true,
+      "expected": "拒绝无效输入"
+    },
+    {
+      "question": "复习 Canny 用 481 分钟",
+      "pass": true,
+      "expected": "拒绝无效输入"
+    },
+    {
+      "question": "Sobel 10 分钟 0 轮",
+      "pass": true,
+      "expected": "拒绝无效输入"
+    }
+  ]
+}

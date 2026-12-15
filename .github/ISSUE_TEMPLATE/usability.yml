@@ -1,0 +1,79 @@
+name: 光栅实验室试用反馈
+description: 记录三项试用任务的完成情况及遇到的困难
+title: "[试用反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开的 Issue，其他人能看到你的 GitHub 账号和填写内容。**
+        请只用内置示例图。请勿填写姓名、学号、联系方式、密钥等个人或敏感信息，也不要附截图或日志。
+        不想公开时可关闭本页，按仓库内 docs/testing.md 的说明离线反馈。
+  - type: dropdown
+    id: consent
+    attributes:
+      label: 是否同意将本次反馈去除账号信息后汇总到课程报告？
+      description: 自愿选择。不同意的反馈不计入课程统计。两种选择都会公开此 Issue。
+      options:
+        - 不同意
+        - 同意匿名汇总
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备类型、系统和浏览器
+      placeholder: 例如手机、iOS、Safari，或电脑、Windows、Chrome
+    validations:
+      required: true
+  - type: dropdown
+    id: lab
+    attributes:
+      label: 1. 用示例图调整 Canny 低阈值并拖动分隔线比较结果
+      options:
+        - 独立完成
+        - 在他人帮助下完成
+        - 尝试后未完成
+        - 未尝试
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: 2. 询问弱边缘何时保留，在引用的笔记中找到依据
+      options:
+        - 独立完成
+        - 在他人帮助下完成
+        - 尝试后未完成
+        - 未尝试
+    validations:
+      required: true
+  - type: dropdown
+    id: plan
+    attributes:
+      label: 3. 生成降采样复习计划，核对 4 轮共 23 分钟并勾选第一轮
+      options:
+        - 独立完成
+        - 在他人帮助下完成
+        - 尝试后未完成
+        - 未尝试
+    validations:
+      required: true
+  - type: dropdown
+    id: ease
+    attributes:
+      label: 整体操作有多容易？
+      options:
+        - "1 很困难"
+        - "2 较困难"
+        - "3 一般"
+        - "4 较容易"
+        - "5 很容易"
+    validations:
+      required: true
+  - type: textarea
+    id: difficulty
+    attributes:
+      label: 哪一步卡住了，或与预期不同？
+      description: 写明任务编号、做了什么、预期和实际结果。没有问题请填“无”，未尝试可说明原因。
+    validations:
+      required: true
