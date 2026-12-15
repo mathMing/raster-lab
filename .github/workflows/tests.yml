@@ -1,0 +1,38 @@
+name: Raster Lab checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    if: github.ref != 'refs/heads/gh-pages'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: node tests/test_local_review.cjs
+      - name: Validate both sets of offline cases
+        run: |
+          python app.py --evaluate
+          python challenge.py --mode offline --output check.json
+          python -c "import json; a=json.load(open('project_results.json'))['results']; b=json.load(open('check.json'))['cases']; assert len(a)==34 and all(x['pass'] for x in a); assert len(b)==24 and all(x['passed'] for x in b)"
+      - name: Build the static app and test each UI in Chrome
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false playwright-core@1.57.0 @techstark/opencv-js@4.12.0-release.1
+          python build_pages.py site
+          python app.py &
+          server=$!
+          python -m http.server 7875 --bind 127.0.0.1 --directory site &
+          static=$!
+          trap 'kill "$server" "$static"' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:7867/health
+          export CHROME_PATH="$(command -v google-chrome)"
+          node tests/browser.cjs
+          BASE_URL=http://127.0.0.1:7875 node tests/browser.cjs
