@@ -74,12 +74,12 @@
     中值滤波:[/窗口|细线|细节|过大|核大小|模糊|纹理|线条/, "抹掉细线"]
   };
 
-  function answer(question, library) {
+  function extract(question, library) {
     const result = search(question, library, 2);
     const query = normalize(question);
     const absentFormula = /公式|数学表达式|推导|常数项|归一化常数/.test(query) &&
       !/psnr|峰值信噪比|梯度幅值/.test(query);
-    const sources = absentFormula || unsupported.some(pattern => pattern.test(query)) ? [] : result.sources;
+    const sources = absentFormula ? [] : result.sources;
     const paragraphs = sources.map((note, i) => {
       const sentences = note.body.match(/[^。！？]+[。！？]?/g) || [note.body];
       const scores = sentences.map(result.scoreSentence);
@@ -97,9 +97,93 @@
       const ordered = [...new Set(ids)].slice(0,2).sort((a,b) => a - b);
       return ordered.map(k => sentences[k]).join("") + " [" + (i + 1) + "]";
     });
+    return {answer:paragraphs.join("\n\n"), sources};
+  }
+
+  // Keep the turn-level rules in sync with evidence.py. Topic hints are valid
+  // only when the preceding part cited exactly one section.
+  const boundary = /[?？;；。！!\r\n]+|(?<!\d)\.(?=\s|$)|[，,]\s*(?=另外|还有|同时|再问|再解释|再讲|再说|以及|接着|此外|然后再|顺便|第二|第三)/;
+  const follow = /它|该算法|这种方法|上述|这里|这个|那[么它]|其中|这一步|前者|后者|哪种滤波|如何选|怎样选|怎么选|无符号|有符号|uint8|浮点|导数|强度过大|负值|窗口|核尺寸|阈值|先后顺序|再[把将]|如果|为什么|有什么|会怎样|怎么算|怎么做|怎么办|适用|优缺点|注意什么/;
+  const absent = /代入|算出来|具体数值|精确数值|哪位|谁(最早|发明|设计)|何时发明|出版|发表于|论文链接|版本号|时间复杂度|空间复杂度|运行时间|帧率|显存|安装命令|许可证|专利|硬件要求|天气|股票|汇率|菜谱|足球|最优参数|最佳参数|最佳阈值|最优阈值|准确率|召回率|耗时|多少毫秒/;
+
+  function splitQuestions(text) {
+    // An observation followed by a request can form one question.
+    const joined = text.replace(/。(?=\s*(?:哪种|为什么要|除了|窗口|怎么办|怎么选|如何选|怎样选|有什么))/g, "，");
+    const pieces = joined.split(boundary).map(item => item.trim()).filter(Boolean);
+    if (pieces.length > 6) throw new Error("每次最多提 6 个问题，请分批提问。");
+    return pieces.length > 1 ? pieces : [text];
+  }
+
+  function contextFor(piece, previous, library) {
+    const query = normalize(piece);
+    if (!previous || !follow.test(query)) return "";
+    const explicit = Object.values(library.topics || {}).some(([primary]) => new RegExp(primary).test(query));
+    return explicit ? "" : previous;
+  }
+
+  // Check the local numbering and exact sentence order before renumbering
+  // citations for the whole turn. Repeated text needs distinct occurrences.
+  function checkedQuotes(raw, corpus) {
+    const paragraphs = raw.answer.split("\n\n");
+    if (paragraphs.length !== raw.sources.length) return [];
+    const checked = [];
+    for (const [i, source] of raw.sources.entries()) {
+      const suffix = " [" + (i + 1) + "]";
+      if (!corpus.includes(source) || !paragraphs[i].endsWith(suffix)) return [];
+      const text = paragraphs[i].slice(0, -suffix.length);
+      const quoted = text.match(/[^。！？]+[。！？]?/g) || [];
+      if (!quoted.length || quoted.join("") !== text) return [];
+      const sentences = source.body.match(/[^。！？]+[。！？]?/g) || [];
+      let position = -1;
+      for (const sentence of quoted) {
+        position = sentences.indexOf(sentence, position + 1);
+        if (position < 0) return [];
+      }
+      checked.push(quoted);
+    }
+    return checked;
+  }
+
+  function answer(question, library) {
+    const parts = [], sources = [];
+    let previous = "";
+    for (const piece of splitQuestions(question)) {
+      const inherited = contextFor(piece, previous, library);
+      const query = (inherited + " " + piece).trim();
+      const normalized = normalize(query);
+      const restricted = unsupported.some(pattern => pattern.test(normalized)) || absent.test(normalized);
+      const raw = restricted ? null : extract(query, library);
+      const checked = raw?.sources.length ? checkedQuotes(raw, library.sections) : [];
+      const part = {
+        question:piece, source_ids:[], quotes:[], inherited, status:"missing", mode:"refuse",
+        answer:"当前笔记中没有足够依据。可以改问算法原理、适用条件或实验现象。",
+        retrieval:raw ? "lexical" : "none"
+      };
+      previous = "";
+      if (checked.length) {
+        const lines = checked.map((sentences, i) => {
+          const source = raw.sources[i];
+          if (!sources.includes(source)) sources.push(source);
+          const number = sources.indexOf(source) + 1;
+          part.source_ids.push(number);
+          for (const text of sentences) part.quotes.push({source_id:number, text});
+          return sentences.join("") + " [" + number + "]";
+        });
+        Object.assign(part, {status:"supported", mode:"extract", answer:lines.join("\n\n")});
+        if (checked.length === 1) previous = raw.sources[0].title;
+      } else if (restricted) {
+        part.answer = "当前笔记中没有足够依据。此项涉及未收录的资料，请另查原始文献或对应版本的文档。";
+      } else if (raw.sources.length) {
+        part.answer = "原句与引用未能对应，已停止展示此项答案。";
+      }
+      parts.push(part);
+    }
     return {
-      answer:paragraphs.join("\n\n") || "当前笔记中没有足够依据。可以改问图像滤波、边缘检测、采样或实验评价。",
-      sources, mode:sources.length ? "extract" : "refuse", retrieval:"lexical",
+      answer:parts.length === 1 ? parts[0].answer :
+        parts.map((p,i) => (i+1) + ". " + p.question + "\n" + p.answer).join("\n\n"),
+      parts, sources,
+      mode:!sources.length ? "refuse" : parts.some(p => p.mode === "refuse") ? "partial" : "extract",
+      retrieval:parts.some(p => p.retrieval === "lexical") ? "lexical" : "none",
       evidence:sources.map((n,i) => "[" + (i+1) + "] " + n.title + "：" + n.body).join("\n")
     };
   }

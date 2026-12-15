@@ -51,12 +51,22 @@ function displayBatch(run, {spec,source,mode}, rows) {
   }
   const evidence=sourceBlock(source,1);
   $("benchMode").textContent=mode==="model"?"Qwen 选工具 · OpenCV 实测":"规则选工具 · OpenCV 实测";
-  box.replaceChildren(head,el("p","同一张原图"+(fixed?" · 固定"+fixed:"")+" · 选择下图可应用参数","notice"),grid,
-    el("p",spec.note,"observation"),evidence);
+  const download=head.lastElementChild;
+  download.remove();
+  const host=el("div");
+  box.replaceChildren(head,host);
+  const reveal=()=>{
+    if(batch!==run || grid.isConnected) return;
+    head.append(download);
+    box.append(el("p","同一张原图"+(fixed?" · 固定"+fixed:"")+" · 选择下图可应用参数","notice"),
+      grid,el("p",spec.note,"observation"),evidence);
+  };
+  if(run.predict) window.predictExperiment(host,spec,rows,reveal);
+  else reveal();
 }
 async function compare(question) {
   clearComparison();
-  const run = batch = {controller:new AbortController(), urls:[]};
+  const run = batch = {controller:new AbortController(), urls:[],predict:$("predictMode").checked};
   const {signal} = run.controller;
   const timer=setTimeout(()=>run.controller.abort(),120000);
   const box = $("benchResult");

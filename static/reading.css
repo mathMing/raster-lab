@@ -1,0 +1,26 @@
+.prediction-switch{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;cursor:pointer;font-size:14px;font-weight:600;color:#294065;min-height:32px}
+.compare .prediction-switch input{appearance:auto;accent-color:#225cd2;flex:none;width:18px;height:18px;margin:0;padding:0}
+.prediction-switch small{font-weight:400;color:#62708a}
+.compare .prediction-switch+form{margin-top:10px}
+.demo-questions{display:block;text-align:left;font-size:13px;margin-top:12px}
+.parts-summary,.part-heading,.citation-links{display:flex;align-items:center;gap:8px}
+.parts-summary{margin:16px 0 0;gap:5px;color:#2c465e;font-size:13px}
+.parts-summary strong{padding-right:6px}
+.parts-summary span{height:6px;background:#147a67;border-radius:6px;width:30px;flex-shrink:1}
+.parts-summary .missing{background:#d4974a}
+.response .answer-text.parts{white-space:normal;padding:0;background:none}
+.part{overflow-wrap:anywhere;line-height:1.75;margin:12px 0;padding:14px 18px;background:#f4f8fe;border:1px solid #dce8fa;border-radius:12px;color:#1e3556}
+.part-heading{align-items:baseline;line-height:1.55}
+.part-heading b{font-size:13px;letter-spacing:1px;color:#2458c1;font-variant-numeric:tabular-nums}
+.part small{display:block;margin:4px 0 6px;font-size:12px}
+.part .excerpt{white-space:pre-line;font-size:15px}
+.part.missing{background:#fffbf2;border-color:#f3dfbc;color:#725024}
+.part.missing :is(b,small){color:#8d570f}
+.citation-links{margin-top:9px;flex-wrap:wrap}
+.citation{font:inherit;font-size:13px;font-weight:600;background:white;color:#2151a7;border:1px solid #ccdcf3;padding:5px 11px;border-radius:8px}
+.citation:is(:hover,[aria-pressed=true]){background:#1d55c5;color:white}
+#answer mark{color:#482b06;background:#ffe5a7;padding:2px 0}
+.paper-list a{font-weight:600;color:#2053ba;text-decoration:underline;text-underline-offset:3px}
+.paper-list p{margin:5px 0 17px;font-size:14px;line-height:1.75}
+#papers{font-size:13px}
+@media(max-width:550px){.part{padding:11px}.prediction-switch small{font-size:11px}.parts-summary strong{white-space:nowrap}.citation{padding:8px 10px}}
