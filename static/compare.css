@@ -1,0 +1,25 @@
+.compare{margin-top:22px;padding:24px}
+.compare h2 i{color:var(--blue)}
+.compare form{display:flex;gap:14px;margin:19px 0 0}
+.compare input{flex:1;min-width:0}
+.compare .notice{font-size:14px;color:#54627a;margin:8px 0}
+#benchResult:not(:empty){padding-top:20px;border-top:1px solid #e7edf8;margin-top:18px}
+.runs{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0}
+.run{display:block;text-align:left;background:#f8fafd;border:1px solid #dbe2ed;overflow:hidden;border-radius:12px;padding:0 0 13px}
+.run:is(:focus-visible,:hover,[aria-pressed=true]){border-color:var(--blue);box-shadow:0 0 0 2px #d3e3ff}
+.run img{display:block;object-fit:contain;width:100%;aspect-ratio:1.6;background:#10151f;margin-bottom:12px}
+.run b,.run small{display:block;margin:2px 15px;font-variant-numeric:tabular-nums}
+.observation{padding:14px 18px;border-radius:11px;background:#f1f6ff;color:#244378}
+footer{display:flex;gap:16px;align-items:center;padding-bottom:30px;font-size:13px;color:#506280;flex-wrap:wrap}
+footer span{margin-right:auto}
+footer a{color:var(--blue)}
+@media(max-width:740px){
+.compare{padding:16px}.compare form{display:grid;gap:10px}
+.runs{grid-template-columns:1fr;gap:10px}
+.run img{float:left;width:38%;margin:0 12px 0 0;height:102px}
+.run{padding:0 0 0 0}
+.run b{margin-top:10px}.compare h2{font-size:15px}
+#benchMode{font-size:11px;text-align:right}.compare .spread{gap:8px}
+.compare .notice{font-size:13px}.compare .link{white-space:nowrap}
+footer span{width:100%}
+}
