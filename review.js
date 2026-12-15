@@ -65,6 +65,7 @@
     /傅里叶|fourier|霍夫变换|hough|prewitt|scharr|小波变换|梯度下降/
   ];
   const conditions = {
+    Sobel:[/无符号|有符号|uint8|负梯度|负响应|截断|负值/, "截断负梯度"],
     Canny:[/阈值|弱边|强边|连通|断/, "与强边缘连通"],
     降采样:[/./, "低通滤波压制"],
     直方图均衡:[/彩色|彩照|颜色|色彩|偏色|色偏|变色|色度|rgb|通道/, "亮度通道"],
@@ -88,6 +89,10 @@
       if (guard && guard[0].test(query)) {
         const selected = sentences.findIndex(text => text.includes(guard[1]));
         if (selected >= 0) ids.unshift(selected);
+      }
+      if (note.title==="Sobel" && /gx|gy|走向|竖直|方向敏感|水平边缘/.test(query)) {
+        const direction=sentences.findIndex(text=>text.includes("竖直边缘"));
+        if(direction>=0)ids.unshift(direction);
       }
       const ordered = [...new Set(ids)].slice(0,2).sort((a,b) => a - b);
       return ordered.map(k => sentences[k]).join("") + " [" + (i + 1) + "]";
