@@ -3,6 +3,7 @@
 !lab.py
 !coach.py
 !rag.py
+!evidence.py
 !agent.py
 !course_model.py
 !evaluate.py

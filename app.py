@@ -14,6 +14,7 @@ import agent
 import coach
 import course_model
 import lab
+from evidence import answer_parts
 from rag import KnowledgeBase
 
 cv2.setNumThreads(1)
@@ -77,7 +78,7 @@ def review(mode, question):
         raise ValueError("请输入 1–280 个有效字符。")
     question = question.strip()
     if mode == "引用问答":
-        result = knowledge.answer(question)
+        result = answer_parts(knowledge, question)
         evidence = "\n".join(f"[{i}] {s['title']}：{s['body']}"
                              for i, s in enumerate(result["sources"], 1))
     else:

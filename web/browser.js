@@ -1,7 +1,7 @@
 "use strict";
 // GitHub Pages entry point. Route requests only within this application.
 (() => {
-  const schema=fetch("./library.json").then(r=>r.json());
+  const schema=fetch("./library.json?v=5").then(r=>r.json());
   let worker=null, serial=0;
   const pending=new Map();
   function getWorker(){
@@ -56,7 +56,7 @@
     const input=JSON.parse(options.body);
     return Response.json(path==="/review"?globalThis.localReview(input,lib):design(input,lib));
   };
-  document.getElementById("runtime").textContent="浏览器轻量版 · 图片在本机处理 · 关键词检索与规则解析";
-  document.querySelector("#lab .heading p").textContent="浏览器轻量版 · 图片在本机计算，不上传。";
+  document.getElementById("runtime").textContent="v5 浏览器轻量版 · 图片在本机处理 · 关键词检索与规则解析";
+  document.querySelector("#lab .heading p").textContent="v5 浏览器轻量版 · 图片在本机计算，不上传。";
   document.getElementById("upload").lastChild.textContent="选择图片";
 })();

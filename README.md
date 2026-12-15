@@ -2,15 +2,23 @@
 
 在同一张图上做对照实验、查证原理并安排复习。
 
-[模型评测明细](project_results.json) · [轻量评测明细](offline_results.json)
-
-[在线体验](https://mathming.github.io/raster-lab/) · [开发博客](docs/experiment-notes.md) · [试用指南](docs/testing.md) · [提交公开反馈](https://github.com/mathMing/raster-lab/issues/new?template=usability.yml) · [源代码](https://github.com/mathMing/raster-lab)
+[在线体验 v5](https://mathming.github.io/raster-lab/) · [技术博客](https://mathming.github.io/raster-lab/blog/) · [20 道题的交互对照](https://mathming.github.io/raster-lab/STUDY.html) · [试用指南](docs/testing.md) · [反馈问题](https://github.com/mathMing/raster-lab/issues/new?template=usability.yml)
 
 | 运行方式 | 图片运算 | 问答与计划 |
 | --- | --- | --- |
 | 在线体验 | 浏览器内的 OpenCV.js，无需上传照片 | 本地笔记检索、规则解析，无模型推理 |
 | Python 基础版 | 本机或所连接的服务 | 关键词检索、原文摘录、规则解析 |
 | 完整模型版 | Python 服务 | BGE 与词项混合检索、Qwen 选句与工具选择，输出经过校验 |
+
+## 这一版可以怎样试
+
+直接打开在线体验即可使用预测练习和逐项核对。在线版在浏览器内运行，不上传图片。复现 BGE 和 Qwen 的结果需要按下文启动本地模型。
+
+- **预测再验证**　在图像实验下方勾选“先预测，再看结果”，运行三组对照。选一个参数或“有并列”，再用测量值检查预测。可跳过，可导出文字笔记。重新运行或切换图片前请先导出观察记录。
+- **多问逐项核对**　在知识问答里点“试一组问题”。检查三项中是否有两项带引文，一项提示资料不足。点击“定位原句”查看笔记高亮。每条消息最多 280 字符、6 个子问，推荐用问号、分号或换行分隔。跨消息不继承主题。
+- **复查结果**　[交互对照](https://mathming.github.io/raster-lab/STUDY.html) · [研究笔记](docs/research.md) · [预测反馈截图](demo/feedback.png) · [逐项核对截图](demo/evidence.png)
+
+[开发笔记 · 低阈值与问答盲点](docs/experiment-notes.md) · [v5 续篇 · 笔记里只写了两件事，第三问怎么办？](docs/research.md)
 
 ## 功能演示
 
@@ -31,7 +39,7 @@
 
 ## 快速开始
 
-使用 64 位 Python 3.11。先解压整个项目。Windows 可在已装好 Python 的电脑上双击 `start.cmd`，首次运行在项目下建立虚拟环境并安装基础依赖。也可进入项目目录手动执行。
+使用 64 位 Python 3.11。先克隆仓库或解压整个项目。Windows 可在已装好 Python 的电脑上双击 `start.cmd`，首次运行在项目下建立虚拟环境并安装基础依赖。也可进入项目目录手动执行。
 
 ```bash
 python -m venv .venv
@@ -45,7 +53,7 @@ python app.py
 
 打开 [本机实验台](http://127.0.0.1:7867/)。端口占用时使用 `python app.py --port 7871`，再打开对应端口。按 Ctrl+C 停止。Windows 如不能激活环境，直接用 `.\.venv\Scripts\python.exe` 执行安装与启动命令。
 
-**基础模式无需 API 密钥。** 不装模型即可处理图片、按词检索原文和按规则安排复习。这一模式不执行大模型推理。完整模式需要下面的步骤。
+**基础模式无需 API 密钥。** 不装模型即可处理图片、按词检索原文和按规则安排复习。这一模式不执行大模型推理。启用本地推理的完整模式需要下面的步骤。
 
 ### 本地模型模式
 
@@ -76,15 +84,16 @@ python app.py
 | --- | --- |
 | app.py、start.cmd | Web 入口与 Windows 启动脚本 |
 | lab.py、static/ | 图像算法、页面、图标和四张样图 |
-| rag.py、data/ | 笔记切分、混合检索、依据校验和 14 节笔记 |
+| rag.py、evidence.py、data/ | 笔记切分、混合检索、依据校验和 14 节笔记 |
+| study_cases.json、study_eval.py、study_report.py | 复合问题、逐项评分、前后对照页生成 |
 | agent.py | 时间解析、工具调用、分轮任务生成 |
 | course_model.py、prepare_models.py | 本地推理适配和可选权重准备 |
 | requirements*.txt、Dockerfile | 基础依赖、模型扩展和容器环境 |
 | tests/、eval_cases.json、evaluate.py | 单元测试、浏览器流程和固定开发用例 |
 | project_results.json、offline_results.json | 两种模式的逐题输出 |
-| coach.py、experiments.json | 选择对照工具、校验参数和提供观察提示 |
-| web/、build_pages.py | 纯浏览器模式、Web Worker 和站点构建 |
-| demo/、docs/ | 截图、架构图、博客与试用说明 |
+| coach.py、experiments.json | 对照工具与九种实验方案 |
+| web/、build_pages.py | 浏览器计算和站点构建 |
+| demo/、docs/ | 操作截图、架构图、技术博客及部署与试用说明 |
 
 ## 复现测试
 
@@ -100,7 +109,10 @@ python app.py --evaluate
 ```bash
 npm install --no-save --package-lock=false playwright-core@1.57.0
 node tests/browser.cjs
+node tests/predict.cjs
 ```
+
+[模型评测明细](project_results.json) · [轻量评测明细](offline_results.json)
 
 ### 额外的 24 组回归题
 
@@ -118,9 +130,28 @@ node tests/test_local_review.cjs
 
 首次评测后针对漏答和无依据回答修正了规则。这些结果用于回归验证，不代表独立准确率。详见[开发笔记](docs/experiment-notes.md)。
 
+### 20 道复合问题与对照页
+
+| 同一批 20 道题 | 整题通过 | 有据子问覆盖 | 无据子问明确拒答 |
+| --- | --- | --- | --- |
+| v4 轻量版 | 9/20 | 19/32 | 3/9 |
+| v5 轻量版 | 19/20 | 31/32 | 9/9 |
+| v4 模型版 | 9/20 | 18/32 | 3/9 |
+| v5 模型版 | 20/20 | 32/32 | 9/9 |
+
+在项目根目录执行。评测脚本会拒绝覆盖已有输出，请使用新文件名。模型模式要先按上文配置权重。最后一条命令复查随包提供的四份结果，重建交互对照页。
+
+```bash
+python study_eval.py --root . --mode offline --output my_offline.json
+python study_eval.py --root . --mode model --output my_model.json
+python study_report.py
+```
+
+旧版基线对应 [v4 的提交](https://github.com/mathMing/raster-lab/tree/1d531cc92848b5f2b9aa0fe4a9ccf14745503609)。如已有旧版本，可把 `--root .` 换成旧版本目录运行同一题集。两版笔记和题集的哈希保存在结果中。旧版的整体拒答不能满足混合题的逐项缺口要求。结果反映这组任务的完成情况，不能作为通用问答准确率。完整限制和 Q16 的错误分析见[研究笔记](docs/research.md)。
+
 ### 从源码构建浏览器版
 
-在基础 Python 环境中，安装 Node.js 后执行以下命令。使用新的空目录作为构建目标。
+在已安装基础依赖的 Python 环境中，安装 Node.js 后执行以下命令。Markdown 用于把技术博客构建为静态页面。使用新的空目录作为构建目标。
 
 ```bash
 npm install --ignore-scripts --no-save --package-lock=false @techstark/opencv-js@4.12.0-release.1

@@ -62,6 +62,26 @@ else options.channel = "chrome";
     await page.evaluate(()=>Promise.all(Array.from(document.querySelectorAll(".run img"),im=>im.decode())));
     console.log("PASS compare tool, PNG previews, CSV, apply",await page.innerText("#benchMode"));
     if (process.env.CAPTURE_DIR) await page.locator("#bench").screenshot({path:path.join(process.env.CAPTURE_DIR,"compare.png")});
+    await page.check("#predictMode");
+    for(const choice of ["2","0","skip"]) {
+      await click("#quickCompare");
+      await page.waitForSelector(".predict-choice");
+      assert.equal(await rows.count(),0);
+      assert.equal(await page.locator("#benchResult .observation,#benchResult details,#benchResult .spread button").count(),0);
+      if(choice==="2" && process.env.CAPTURE_DIR) await page.locator("#bench").screenshot({path:path.join(process.env.CAPTURE_DIR,"prediction.png")});
+      await click(choice==="skip"?".predict-skip":'.predict-choice[data-choice="'+choice+'"]');
+      assert.equal(await rows.count(),3);
+      assert.equal(await page.getAttribute(".predict-feedback","data-result"),choice==="2"?"incorrect":choice==="0"?"correct":"skipped");
+      if(choice==="2") {
+        await page.fill(".predict-reflection","低阈值降低后细线增加，还要检查背景噪声。");
+        if (process.env.CAPTURE_DIR) await page.locator("#bench").screenshot({path:path.join(process.env.CAPTURE_DIR,"feedback.png")});
+        const wait=page.waitForEvent("download");
+        await click(".predict-export");
+        assert.match(fs.readFileSync(await (await wait).path(),"utf8"),/还要检查背景噪声/);
+      }
+    }
+    await page.uncheck("#predictMode");
+    console.log("PASS three real prediction flows and notes");
     await page.fill("#goal","明天天气怎么样");
     await click("#compareNow");
     await page.waitForSelector("#benchResult .notice");
@@ -129,6 +149,21 @@ else options.channel = "chrome";
     console.log("PASS Canny",await page.innerText("#answer .meta"));
     await ask("Sobel 和 Canny 有什么区别？");
     assert.equal(await page.locator("#answer details").count(),2);
+    await click("#tryParts");
+    await page.waitForSelector("#answer .part.missing",{timeout:90000});
+    assert.equal(await page.locator(".part.supported").count(),2);
+    assert.match(await page.innerText(".parts-summary"),/2 \/ 3/);
+    await click(".part:last-child .citation");
+    assert.match(await page.innerText("#answer details:last-of-type p mark:first-of-type"),/低通滤波/);
+    await screenshot("evidence");
+    for(const width of [320,390,768,1440]) {
+      await page.setViewportSize({width,height:925});
+      await fits();
+    }
+    await click("#papers");
+    assert.equal(await page.locator(".paper-list a").count(),5);
+    await click("#close");
+    console.log("PASS article links, missing item, quote navigation and widths");
     await ask("明天天气怎么样？");
     assert.equal(await page.locator("#answer details").count(),0);
     assert.match(await page.innerText("#answer .meta"),/资料不足/);

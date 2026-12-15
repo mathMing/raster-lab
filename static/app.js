@@ -285,6 +285,8 @@ function ask(text) {
   location.hash = "ask";
   $("askForm").requestSubmit();
 }
+$("tryParts").onclick=()=>ask("Canny 如何保留弱边缘？它的默认阈值是多少？缩小图像前为什么要低通？");
+$("papers").onclick=showPapers;
 function suggestions() {
   const chips = el("div","","chips");
   for (const q of [questions.Canny,questions.中值滤波,questions.降采样,"Sobel 和 Canny 有什么区别？"]) {
@@ -310,8 +312,8 @@ for (const b of all("[data-min]")) b.onclick = () => $("minutes").value = b.data
 function renderResult(record) {
   const {page,result,title} = record;
   const box = page === "plan" ? $("schedule") : $("answer");
-  const retrieval = result.retrieval === "hybrid" ? "BGE + 关键词检索" : "关键词检索";
-  const methodLabel = result.mode === "model" ? (page === "plan" ? "Qwen 提取参数" : "Qwen 选句") :
+  const retrieval = result.retrieval === "none" ? "笔记范围外" : result.retrieval === "hybrid" ? "BGE + 关键词检索" : "关键词检索";
+  const methodLabel = result.mode === "partial" ? "部分资料不足" : result.mode === "mixed" ? "Qwen 选句与原文摘录" : result.mode === "model" ? (page === "plan" ? "Qwen 提取参数" : "Qwen 选句") :
       result.mode === "refuse" ? "资料不足" : (page === "plan" ? "规则解析" : "原文摘录");
   box.replaceChildren(el("h2",title),el("div",retrieval + " · " + methodLabel,"meta"),
                       el("div",result.answer,"answer-text"));
@@ -347,6 +349,7 @@ function renderResult(record) {
     item.open = i === 0 && page === "ask";
     box.append(item);
   });
+  if (page === "ask" && result.parts?.length) showReading(box,result);
   if (result.trace) {
     const details = el("details");
     details.append(el("summary","查看工具调用记录"),el("pre",JSON.stringify(result.trace,null,2)));

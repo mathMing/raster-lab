@@ -1,0 +1,22 @@
+[
+  {"id":"Q01","category":"单问对照","question":"用大津法做图像二值化，要最大化什么量？","aspects":[{"source":"二值化","terms":["两类之间方差最大"]}]},
+  {"id":"Q02","category":"单问对照","question":"做降采样之前为什么要先限掉高频？","aspects":[{"source":"降采样","terms":["低通","混叠"]}]},
+  {"id":"Q03","category":"单问对照","question":"PSNR 用什么单位报告？","aspects":[{"source":"PSNR","terms":["分贝"]}]},
+  {"id":"Q04","category":"单问对照","question":"OpenCV 的双边滤波函数签名是什么？","aspects":[{"source":null,"anchor":"双边滤波"}]},
+  {"id":"Q05","category":"双主题","question":"Canny 为什么能把边缘变细？Sobel 用无符号数直接存储导数有什么问题？","aspects":[{"source":"Canny","terms":["非极大值抑制"]},{"source":"Sobel","terms":["截断负梯度"]}]},
+  {"id":"Q06","category":"双主题","question":"先说中值滤波用邻域里的什么数替换中心像素，再说均值滤波给不同位置多少权重。","aspects":[{"source":"中值滤波","terms":["中位数"]},{"source":"均值滤波","terms":["权重相同"]}]},
+  {"id":"Q07","category":"双主题","question":"照片做直方图均衡时怎样减轻偏色；放大离散标签图该用哪种插值？","aspects":[{"source":"直方图均衡","terms":["亮度通道"]},{"source":"插值","terms":["最近邻","标签图"]}]},
+  {"id":"Q08","category":"三主题","question":"高斯平滑中哪个位置的权重更大？Sobel 的垂直梯度对哪个方向的边缘敏感？Canny 中什么样的弱边缘允许保留？","aspects":[{"source":"高斯平滑","terms":["中心","权重更大"]},{"source":"Sobel","terms":["水平边缘敏感"]},{"source":"Canny","terms":["与强边缘连通"]}]},
+  {"id":"Q09","category":"三主题","question":"最近邻插值对照片边缘有什么副作用；零填充在明亮边缘可能造成什么；反锐化掩模的强度过大会出现什么现象？","aspects":[{"source":"插值","terms":["块状锯齿"]},{"source":"边界填充","terms":["黑框"]},{"source":"锐化","terms":["光晕"]}]},
+  {"id":"Q10","category":"三主题","question":"二值化时纸面光照不均怎么办？形态学里想去掉白色小噪点用哪种运算？另外，图像缩小前怎么减少摩尔纹？","aspects":[{"source":"二值化","terms":["自适应阈值"]},{"source":"形态学","terms":["开运算","噪点"]},{"source":"降采样","terms":["低通","摩尔纹"]}]},
+  {"id":"Q11","category":"同主题追问","question":"PSNR 的计算公式是什么？用 8 位灰度图时，里面的 MAX 取多少？","aspects":[{"source":"PSNR","terms":["log10"]},{"source":"PSNR","terms":["255"]}]},
+  {"id":"Q12","category":"同主题追问","question":"Canny 中非极大值抑制的作用是什么？如果轮廓断裂，先调哪一个阈值？","aspects":[{"source":"Canny","terms":["让边缘变细"]},{"source":"Canny","terms":["降低低阈值"]}]},
+  {"id":"Q13","category":"同主题追问","question":"高斯平滑的 σ 增大后纹理会怎样？如果核尺寸固定得太小又有什么影响？","aspects":[{"source":"高斯平滑","terms":["纹理","丢失"]},{"source":"高斯平滑","terms":["截断"]}]},
+  {"id":"Q14","category":"混合覆盖","question":"Sobel 的水平梯度对什么走向敏感？它在 OpenCV 里的默认核大小具体是多少？","aspects":[{"source":"Sobel","terms":["竖直边缘"]},{"source":null,"anchor":"默认核大小"}]},
+  {"id":"Q15","category":"混合覆盖","question":"Canny 最早是哪年提出的？另外，弱边缘为什么不能全部保留？","aspects":[{"source":null,"anchor":"哪年"},{"source":"Canny","terms":["与强边缘连通"]}]},
+  {"id":"Q16","category":"混合覆盖","question":"均值滤波窗口加大会怎样影响边界，再说说双边滤波的推导公式。","aspects":[{"source":"均值滤波","terms":["边界","模糊"]},{"source":null,"anchor":"双边滤波"}]},
+  {"id":"Q17","category":"混合覆盖","question":"加随机噪声时怎样使实验条件公平；SSIM 的完整公式怎么写；PSNR 遇到零均方误差会是什么值？","aspects":[{"source":"实验控制","terms":["随机种子"]},{"source":null,"anchor":"SSIM"},{"source":"PSNR","terms":["正无穷大"]}]},
+  {"id":"Q18","category":"混合覆盖","question":"直方图均衡根据什么分布重映射灰度？CLAHE 默认参数是多少？另外，开运算中最先执行什么操作？","aspects":[{"source":"直方图均衡","terms":["累积分布"]},{"source":null,"anchor":"默认参数"},{"source":"形态学","terms":["先腐蚀再膨胀"]}]},
+  {"id":"Q19","category":"混合覆盖","question":"先告诉我霍夫变换检测直线的代码，再解释图像锐化时为什么有明暗光晕。","aspects":[{"source":null,"anchor":"霍夫变换"},{"source":"锐化","terms":["强度过大","光晕"]}]},
+  {"id":"Q20","category":"全无依据","question":"能给出傅里叶变换的推导吗？小波去噪的源代码又该怎么写？","aspects":[{"source":null,"anchor":"傅里叶"},{"source":null,"anchor":"小波"}]}
+]
